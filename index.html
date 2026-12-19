@@ -624,6 +624,18 @@ footer{background:light-dark(#2f6f65,#182221);color:#f3ecdc}footer a{color:#e8d9
 }
 </style>
 <style>.tip .more{display:inline-block;margin-top:6px;font-size:13px;font-weight:700;color:light-dark(#2f8f80,#8fd1c4);text-decoration:none}.tip .more:hover{text-decoration:underline}</style>
+<style>
+.qa{display:grid;gap:8px}
+.qi{background:linear-gradient(160deg,var(--card1),var(--card2));border-radius:14px;padding:11px 14px;box-shadow:0 10px 22px -16px light-dark(rgba(90,70,30,.55),rgba(0,0,0,.6))}
+.qi p{margin:0;display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:start;font-size:14.5px;line-height:1.7}
+.qi p+p{margin-top:6px}
+.qi b{font-size:12px;line-height:1;padding:5px 9px;border-radius:999px;margin-top:2px;letter-spacing:.06em}
+.qs b{background:var(--soft2);color:light-dark(#7a6234,#e8d9b5)}
+.qa2 b{background:var(--board);color:#fff}
+.qimg{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 2px 52px}.qimg button{border:0;padding:0;border-radius:10px;overflow:hidden;background:var(--soft);cursor:zoom-in}.qimg img{display:block;height:170px;width:auto;max-width:260px;object-fit:cover}
+@media(max-width:640px){.qimg{margin-left:0}.qimg img{height:96px;max-width:150px}}
+.qh{font-size:16px;margin:18px 0 8px;color:var(--deep)}
+</style>
 <div class="lb" id="lb" hidden role="dialog" aria-modal="true" aria-label="放大圖片">
  <img id="lbImg" alt="">
  <button class="x" id="lbX" aria-label="關閉">×</button>
@@ -668,6 +680,42 @@ const PARTNAME = { rel1:'詩歌改寫成記敘文', rel2:'記敘文改寫成詩�
 /* 策略小手冊的老師提醒 → 對應課文（策略 id：第幾條提醒 → 課號） */
 const STIP = { hat:[[1,4,8,9],[9]], explain:[[1],[1],[12]] };
 const stipsOf = n => (window.STRATS||[]).filter(st => STIP[st.id]).map(st => ({st, tips: st.tips.filter((_,k) => (STIP[st.id][k]||[]).includes(n))})).filter(x => x.tips.length);
+/* 教學釋疑：整理自各主題的教學省思與小叮嚀，s=上課時遇到的狀況，a=老師怎麼處理或下次的做法 */
+const QA = {
+ 1:[{s:'比較課文和原詩時，孩子大多只比字面：題目都叫「看」、都有很多「看」字、都有天空白雲。',a:'請孩子再讀一次兩首詩的每一行，孩子會發現詩句有高有低、每行開頭沒對齊。'},
+    {s:'孩子看不出兩首詩的描寫順序。',a:'問孩子：天空離自己多遠？花草離自己多遠？孩子就能說出天空白雲最遠、山水其次、蟲鳥花草最近，歸納出兩首詩都是「從遠到近」。'},
+    {s:'詩的涵義和描寫，孩子不容易一次看懂。',a:'需要老師一再追問，孩子才會慢慢理解。'}],
+ 2:[{s:'問「花園裡有什麼」，孩子一開始多半只說看得到的東西（獨角仙、蝴蝶、螞蟻）。',a:'分層提問：看得到什麼、聽得到什麼、聞得到什麼、找得到什麼，最後再統整。孩子就能說出鳥兒歌唱、溫暖的陽光、涼涼的微風、淡淡的花香。'}],
+ 3:[{s:'直接進課文，孩子不容易體會「把聲音變成音樂」。',a:'先讀林良〈廚房〉當前導。孩子會從詩句排列看出旋律有高有低、節奏有長有短，器具各占一行像樂器輪流演奏，再進〈媽媽的音樂會〉就快多了。'},
+    {s:'孩子可能會問：「家裡煮飯的是爸爸，女王可以改成國王嗎？」也會說女王不一定是媽媽，可能是奶奶、姑姑。',a:'因為詩貼近生活，孩子能把自己的經驗分享出來，討論很熱烈。'}],
+ 7:[{s:'「塗鴉高手：文轉圖」第一次做，孩子只畫得出下雨、雨鞋這類大方向，細節不準。',a:'畫不出來代表還沒讀懂。帶孩子回到課文找線索，反覆 2–3 次後，孩子會開始注意顏色、形狀和動作的細節。'},
+    {s:'分享畫作時，有孩子在天空畫上彩虹，因為課文最後說雲讓天空變得更漂亮。',a:'分享時請孩子從自己的畫說明課文重點，這樣的畫也能帶給同學更多想法。'}],
+ 8:[{s:'「文轉圖」孩子的畫容易籠統。',a:'請孩子回到課文找線索再畫，畫得出細節才代表讀懂了。'},
+    {s:'高帽組織圖比到後來，可以往哪裡引導？',a:'敘寫觀點。原詩的「我」是躲在屋裡隔著玻璃窗看；課文沒有「玻璃」，是站在外面看那雙像「魚缸裡紅金魚」的雨鞋。'}],
+ 9:[{s:'這一課的「塗鴉高手」因為時間不夠，孩子沒有塗色。',a:'下次上這一課要先留好塗色的時間。'},
+    {s:'高帽組織圖比到後來，可以往哪裡引導？',a:'原詩寫出「紅、橙、黃、綠、青、藍、紫」，比課文只說「七彩的虹」更知道是哪七種顏色，也更有畫面。'}],
+ 5:[{s:'第一次比較改寫，孩子看到熟悉的字詞就圈，沒有對應到同一段來比。',a:'提醒孩子先找「相對應的段落」，再比裡面的句子。'},
+    {s:'孩子只圈一個字或一個詞，沒注意到要比的可能是一整句、甚至一段。',a:'引導孩子從「語詞比較」慢慢走到「句子和文意比較」，理解改寫不只是換字詞。'}],
+ 6:[{s:'到第二篇，孩子已經能看出改寫（「一大早」改成「大清早」、「走一走」改成「散步」），也發現前兩篇多半是把長句縮短。',a:'這表示孩子已經開始理解改寫和語句調整的關係；下一篇〈鞋〉會遇到相反的情形：短句加長。'}],
+ 4:[{s:'孩子在〈鞋〉發現有些句子反而是從短句改成長句，和前兩篇不一樣。',a:'下課前統整：改寫是在不改變原意的前提下重新調整說法，可以長句縮短，也可以短句加長，目的是讓內容更清楚、更生動。'}],
+ 10:[{s:'孩子第一次圈重點語詞，不知道該圈什麼。',a:'老師放聲思考示範，從「動作」、「事件」、「感受」三個面向圈。〈和你在一起〉是詩歌體、重複性高，孩子很快就能歸納出「和你在一起很快樂」。'}],
+ 11:[{s:'〈生日快樂〉結構較複雜，孩子會圈自己喜歡、印象深的詞，或照舊習慣圈人物和事件，分不出哪些詞最重要。',a:'下一課〈小黑〉改用詞卡加解釋遊戲，帶孩子一起檢視每個詞重不重要（見〈小黑〉的策略提醒）。'},
+     {s:'用重點語詞說出課文大意時，孩子容易又回到逐句念課文。',a:'篩選和運用關鍵語詞還需要更多引導和練習，下一課〈小黑〉的四個提問就是為此調整的。'}],
+ 12:[{s:'孩子覺得有些詞很有趣，就想留下來。',a:'問孩子：只用這些詞，能不能把故事重新說一遍？孩子發現有趣的詞不一定幫得上忙，就懂了「重點語詞」要能代表故事的核心。'}],
+};
+const QAEXT = {
+ env:[{s:'擔心孩子不會用「如果……那麼……」造句。',a:'實際上多數孩子能依繪本內容順利說出句型，表現比預期好。'},
+      {s:'孩子說得很流暢，寫成文字卻卡住，「我手寫我口」還沒做到。',a:'先口頭發想、再書寫，能降低寫作焦慮；之後可以多練「說了再寫」，並依孩子程度給不同的引導。'},
+      {s:'沒有主動分享的孩子，常參考同學的內容再寫，作品很像。',a:'這些孩子的獨立思考和創作表達還需要培養。'}],
+ rel1:[{s:'第一次改寫，孩子大多只換字詞或換句話說，有的還跳行、跳情節，內容接不起來。',a:'老師逐句引導、示範怎麼想，帶孩子回到課文問自己：「如果是我，還可以怎麼說、怎麼寫？」孩子就慢慢能加入動作、感受和情境。'},
+       {s:'後段的孩子還停在換字詞。',a:'能照原文順序改寫、句意通順，對第一次改寫來說已經很不錯。'}],
+ rel2:[{s:'孩子以為詩就是把句子切短、換行。',a:'先一起觀察〈風箏〉：詩可以用對話、留白、文字排列、精簡的句子和畫面感受來寫，孩子看到文字排成風箏慢慢飄落的樣子會覺得很新奇。'},
+       {s:'低成就的孩子改寫成詩，常停在直接抄原句、切短換行。',a:'需要更多範例觀摩和個別引導，幫他們想畫面、想感受。'}],
+};
+/* 對應的黑板／課堂照片：課號 → {第幾則: [照片]} */
+const QAIMG = { 1:{0:['env-03'],1:['env-04']}, 8:{1:['cre-02','cre-03']}, 9:{1:['cre-04','cre-05']}, 6:{0:['rel1-02']}, 4:{0:['rel1-03','rel1-06']}, 12:{0:['rel2-02','rel2-03','rel2-04','rel2-05']} };
+const qaHTML = (list, key) => `<div class="qa">${list.map((x, k) => { const im = (QAIMG[key] || {})[k] || [];
+  return `<div class="qi"><p class="qs"><b>狀況</b>${esc(x.s)}</p><p class="qa2"><b>做法</b>${esc(x.a)}</p>${im.length ? `<div class="qimg">${im.map(f => `<button data-zoomsrc="${f}.webp" data-cap="${esc(x.s.slice(0, 24))}…"><img src="img/${f}.webp" alt="課堂黑板紀錄" loading="lazy"></button>`).join('')}</div>` : ''}</div>`; }).join('')}</div>`;
 const LT = Object.fromEntries(LESSONS.map(([n,t]) => [n,t]));
 
 /* 首頁 */
@@ -740,7 +788,8 @@ function renderLesson(n) {
   const works = m.w.map(k => u.works[k]);
   let c = 0;
   const stp = stipsOf(n);
-  const secs = [['g p q k','備課'],['t','教學流程']];
+  const qa = QA[n] || [], qx = QAEXT[m.u] || [];
+  const secs = [['g p q k x','備課'],['t','教學流程']];
   if (works.length) secs.push(['w','學生作品']);
   secs.push(['s','延伸'], ['f','文本重點'], ['r','教學省思']);
   const gal = g => `<div class="wgroup"><h3>${esc(g.title)}</h3><div class="gal">${g.photos.map(p => `<button data-zoomsrc="${esc(p.img)}" data-cap="${esc(g.title+'・'+p.cap)}"><img src="img/${esc(p.img)}" alt="${esc(g.title)}學生作品" loading="lazy"><span>${esc(p.cap)}</span></button>`).join('')}</div></div>`;
@@ -769,6 +818,8 @@ function renderLesson(n) {
     <p class="lead">這一課用到的教學策略，老師上過之後留下的提醒。</p>
     <div class="two">${stp.map(({st,tips}) => `<div class="tip"><h3>${esc(st.name)}</h3>${tips.map(t => `<p>${esc(t.t)}</p>`).join('')}<a class="more" href="#s-${st.id}">查看策略說明 →</a></div>`).join('')}</div>
    </div>` : ''}
+   ${qa.length ? `<div class="usec" id="u-x"><h2>教學釋疑</h2>
+    <p class="lead">上這一課時可能遇到的狀況，以及老師當時怎麼處理。整理自教學省思，有黑板或課堂照片的附在該則下面，點一下可以放大。</p>${qaHTML(qa, n)}</div>` : ''}
    <div class="usec" id="u-t"><h2>教學流程</h2>
     <div class="tl">${m.ph.map(k => phaseHTML(u.phases[k], ++c)).join('')}</div>
    </div>
@@ -777,6 +828,7 @@ function renderLesson(n) {
     <p class="lead">這部分是整個主題共同進行的活動，${esc(th.name)}的每一課都會用到。</p>
     <div class="tl">${sh.ph.map(k => phaseHTML(u.phases[k], ++c)).join('')}</div>
     ${sh.w.map(k => gal(u.works[k])).join('')}
+    ${qx.length ? `<h3 class="qh">延伸活動的教學釋疑</h3>${qaHTML(qx, m.u)}` : ''}
    </div>
    <div class="usec" id="u-f"><h2>思考文本重點</h2>
     ${u.focus_note.map(p => `<p>${esc(p)}</p>`).join('')}
@@ -866,7 +918,7 @@ function route() {
   if (h === 'rel1' || h === 'rel2') h = 'rel';
   let view = 'home', navKey = 'home';
   if (THEMES.some(t => t.id === h)) { view = 'unit'; navKey = h; renderTheme(h); }
-  else if (/^l\d+$/.test(h) && LMAP[h.slice(1)]) { view = 'unit'; const n = +h.slice(1); navKey = themeOf(LMAP[n].u).id; renderLesson(n); showTab('g p q k'); }
+  else if (/^l\d+$/.test(h) && LMAP[h.slice(1)]) { view = 'unit'; const n = +h.slice(1); navKey = themeOf(LMAP[n].u).id; renderLesson(n); showTab('g p q k x'); }
   else if (h === 'about') view = navKey = 'about';
   else if (h === 'strategy' || h.startsWith('s-')) view = navKey = 'strategy';
   document.querySelectorAll('.view').forEach(v => v.hidden = v.id !== 'v-' + view);
