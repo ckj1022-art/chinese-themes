@@ -623,6 +623,7 @@ footer{background:light-dark(#2f6f65,#182221);color:#f3ecdc}footer a{color:#e8d9
  footer{padding:7px 0;font-size:12px}
 }
 </style>
+<style>.tip .more{display:inline-block;margin-top:6px;font-size:13px;font-weight:700;color:light-dark(#2f8f80,#8fd1c4);text-decoration:none}.tip .more:hover{text-decoration:underline}</style>
 <div class="lb" id="lb" hidden role="dialog" aria-modal="true" aria-label="放大圖片">
  <img id="lbImg" alt="">
  <button class="x" id="lbX" aria-label="關閉">×</button>
@@ -664,6 +665,9 @@ const THEMES = [
 const ULABEL = { env:'環境覺察', cre:'創意聯想', rel1:'關係互動・第 4–6 課', rel2:'關係互動・第 10–12 課' };
 const themeOf = id => THEMES.find(t => t.parts.includes(id));
 const PARTNAME = { rel1:'詩歌改寫成記敘文', rel2:'記敘文改寫成詩歌' };
+/* 策略小手冊的老師提醒 → 對應課文（策略 id：第幾條提醒 → 課號） */
+const STIP = { hat:[[1,4,8,9],[9]], explain:[[1],[1],[12]] };
+const stipsOf = n => (window.STRATS||[]).filter(st => STIP[st.id]).map(st => ({st, tips: st.tips.filter((_,k) => (STIP[st.id][k]||[]).includes(n))})).filter(x => x.tips.length);
 const LT = Object.fromEntries(LESSONS.map(([n,t]) => [n,t]));
 
 /* 首頁 */
@@ -735,7 +739,8 @@ function renderLesson(n) {
   const qs = m.q.length ? m.q.map(k => u.questions[k]) : u.questions;
   const works = m.w.map(k => u.works[k]);
   let c = 0;
-  const secs = [['g p q','備課'],['t','教學流程']];
+  const stp = stipsOf(n);
+  const secs = [['g p q k','備課'],['t','教學流程']];
   if (works.length) secs.push(['w','學生作品']);
   secs.push(['s','延伸'], ['f','文本重點'], ['r','教學省思']);
   const gal = g => `<div class="wgroup"><h3>${esc(g.title)}</h3><div class="gal">${g.photos.map(p => `<button data-zoomsrc="${esc(p.img)}" data-cap="${esc(g.title+'・'+p.cap)}"><img src="img/${esc(p.img)}" alt="${esc(g.title)}學生作品" loading="lazy"><span>${esc(p.cap)}</span></button>`).join('')}</div></div>`;
@@ -760,6 +765,10 @@ function renderLesson(n) {
     <p class="lead">老師設計這${m.q.length ? '一課' : '個主題'}時先問自己的問題，用來抓住教學重點，不是課堂上問學生的題目。</p>
     <ul class="memo">${qs.map(q => `<li>${esc(q)}</li>`).join('')}</ul>
    </div>
+   ${stp.length ? `<div class="usec" id="u-k"><h2>策略提醒</h2>
+    <p class="lead">這一課用到的教學策略，老師上過之後留下的提醒。</p>
+    <div class="two">${stp.map(({st,tips}) => `<div class="tip"><h3>${esc(st.name)}</h3>${tips.map(t => `<p>${esc(t.t)}</p>`).join('')}<a class="more" href="#s-${st.id}">查看策略說明 →</a></div>`).join('')}</div>
+   </div>` : ''}
    <div class="usec" id="u-t"><h2>教學流程</h2>
     <div class="tl">${m.ph.map(k => phaseHTML(u.phases[k], ++c)).join('')}</div>
    </div>
@@ -857,7 +866,7 @@ function route() {
   if (h === 'rel1' || h === 'rel2') h = 'rel';
   let view = 'home', navKey = 'home';
   if (THEMES.some(t => t.id === h)) { view = 'unit'; navKey = h; renderTheme(h); }
-  else if (/^l\d+$/.test(h) && LMAP[h.slice(1)]) { view = 'unit'; const n = +h.slice(1); navKey = themeOf(LMAP[n].u).id; renderLesson(n); showTab('g p q'); }
+  else if (/^l\d+$/.test(h) && LMAP[h.slice(1)]) { view = 'unit'; const n = +h.slice(1); navKey = themeOf(LMAP[n].u).id; renderLesson(n); showTab('g p q k'); }
   else if (h === 'about') view = navKey = 'about';
   else if (h === 'strategy' || h.startsWith('s-')) view = navKey = 'strategy';
   document.querySelectorAll('.view').forEach(v => v.hidden = v.id !== 'v-' + view);
