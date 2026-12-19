@@ -636,6 +636,21 @@ footer{background:light-dark(#2f6f65,#182221);color:#f3ecdc}footer a{color:#e8d9
 @media(max-width:640px){.qimg{margin-left:0}.qimg img{height:96px;max-width:150px}}
 .qh{font-size:16px;margin:18px 0 8px;color:var(--deep)}
 </style>
+<div class="sm" id="sm" hidden role="dialog" aria-modal="true" aria-label="策略說明">
+ <div class="smbox"><button class="smx" id="smX" type="button" aria-label="關閉">✕</button><div id="smBody"></div>
+  <p class="smfoot"><a id="smGo" href="#strategy">到策略小手冊看全部策略 →</a></p></div>
+</div>
+<style>
+.sm{position:fixed;inset:0;z-index:45;background:rgba(28,40,37,.48);display:grid;place-items:center;padding:20px;backdrop-filter:blur(2px)}
+.sm[hidden]{display:none}
+.smbox{position:relative;width:min(880px,100%);max-height:86vh;overflow:auto;background:var(--bg);border-radius:20px;padding:22px 24px 16px;box-shadow:0 30px 60px -20px rgba(0,0,0,.45)}
+.smbox .entry{box-shadow:none;background:none;padding:0;margin:0}
+.smx{position:sticky;top:0;float:right;margin:-6px -8px 0 8px;width:36px;height:36px;border:0;border-radius:50%;background:var(--soft2);color:var(--deep);font-size:16px;cursor:pointer;z-index:2}
+.smx:hover{background:var(--board);color:#fff}
+.smfoot{margin:14px 0 0;text-align:right;font-size:13px}.smfoot a{color:light-dark(#2f8f80,#8fd1c4);font-weight:700;text-decoration:none}
+body.smopen{overflow:hidden}
+@media(max-width:640px){.sm{padding:10px}.smbox{padding:16px 16px 12px;max-height:90vh}}
+</style>
 <div class="lb" id="lb" hidden role="dialog" aria-modal="true" aria-label="放大圖片">
  <img id="lbImg" alt="">
  <button class="x" id="lbX" aria-label="關閉">×</button>
@@ -816,7 +831,7 @@ function renderLesson(n) {
    </div>
    ${stp.length ? `<div class="usec" id="u-k"><h2>策略提醒</h2>
     <p class="lead">這一課用到的教學策略，老師上過之後留下的提醒。</p>
-    <div class="two">${stp.map(({st,tips}) => `<div class="tip"><h3>${esc(st.name)}</h3>${tips.map(t => `<p>${esc(t.t)}</p>`).join('')}<a class="more" href="#s-${st.id}">查看策略說明 →</a></div>`).join('')}</div>
+    <div class="two">${stp.map(({st,tips}) => `<div class="tip"><h3>${esc(st.name)}</h3>${tips.map(t => `<p>${esc(t.t)}</p>`).join('')}<a class="more" href="#s-${st.id}" data-smodal="${st.id}">查看策略說明 →</a></div>`).join('')}</div>
    </div>` : ''}
    ${qa.length ? `<div class="usec" id="u-x"><h2>教學釋疑</h2>
     <p class="lead">上這一課時可能遇到的狀況，以及老師當時怎麼處理。整理自教學省思，有黑板或課堂照片的附在該則下面，點一下可以放大。</p>${qaHTML(qa, n)}</div>` : ''}
@@ -986,6 +1001,20 @@ $('lbX').addEventListener('click', closeLB);
 $('lb').addEventListener('click', e => { if (e.target.id === 'lb') closeLB(); });
 $('lbP').addEventListener('click', () => { lbI = (lbI - 1 + lbList.length) % lbList.length; showLB(); });
 $('lbN').addEventListener('click', () => { lbI = (lbI + 1) % lbList.length; showLB(); });
+/* 策略說明小視窗 */
+let smFrom = null;
+function openSM(id) {
+  const a = document.getElementById('s-' + id); if (!a) return;
+  const c = a.cloneNode(true); c.removeAttribute('id'); c.querySelectorAll('[id]').forEach(x => x.removeAttribute('id'));
+  $('smBody').replaceChildren(c); $('smGo').href = '#s-' + id;
+  smFrom = document.activeElement; $('sm').hidden = false; document.body.classList.add('smopen'); $('sm').querySelector('.smbox').scrollTop = 0; $('smX').focus();
+}
+function closeSM() { $('sm').hidden = true; document.body.classList.remove('smopen'); if (smFrom) smFrom.focus(); }
+document.addEventListener('click', e => { const t = e.target.closest('[data-smodal]'); if (t) { e.preventDefault(); openSM(t.dataset.smodal); } });
+$('smX').addEventListener('click', closeSM);
+$('sm').addEventListener('click', e => { if (e.target.id === 'sm') closeSM(); });
+$('smGo').addEventListener('click', closeSM);
+addEventListener('keydown', e => { if (e.key === 'Escape' && !$('sm').hidden && $('lb').hidden) closeSM(); });
 addEventListener('keydown', e => {
   if ($('lb').hidden) return;
   if (e.key === 'Escape') closeLB();
