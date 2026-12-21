@@ -50,6 +50,7 @@ button{font:inherit;color:inherit;cursor:pointer}
  <a class="brand" href="#home">國語教學主題館<small>主題式國語教學整理</small></a>
  <nav class="nav" id="nav">
   <a href="#home" data-v="home">主題摺頁</a>
+  <a href="#map" data-v="map">主題分類表</a>
   <a href="#about" data-v="about">教學節奏</a>
   <a href="#strategy" data-v="strategy">策略小手冊</a>
  </nav>
@@ -249,6 +250,19 @@ button{font:inherit;color:inherit;cursor:pointer}
   <h2>八個教學主題</h2>
   <p class="lead">課文依「主題概念」分成八類。點一類，進去選年級和課文。</p>
   <div class="cats" id="cats"></div>
+ </div></div>
+</section>
+
+<section id="v-map" class="view" hidden>
+ <div class="shead"><div class="wrap"><h1>主題分類表</h1><p>康軒版國語一上到六下，每一課依「主題概念」歸進八個主題。點有 ✦ 的格子，可以看教學策略、學習目標和搭配文本。</p></div></div>
+ <div class="sec mapsec"><div class="wrap">
+  <div class="mapbar">
+   <div class="mfilter" id="mfilter"></div>
+   <div class="mlegend"><span class="lc">01 課文</span><span class="lc rd">閱讀階梯</span><span class="lc ok">已整理・可點進去</span><span class="mk">✦ 有教學設計</span></div>
+  </div>
+  <table class="cmap" id="cmap"></table>
+  <div class="wlegend" id="wlegend"></div>
+  <p class="msrc">資料來源：國語科主題課程系統整理（康軒版）。</p>
  </div></div>
 </section>
 
@@ -636,6 +650,60 @@ footer{background:light-dark(#2f6f65,#182221);color:#f3ecdc}footer a{color:#e8d9
 @media(max-width:640px){.qimg{margin-left:0}.qimg img{height:96px;max-width:150px}}
 .qh{font-size:16px;margin:18px 0 8px;color:var(--deep)}
 </style>
+<style id="mapcss">
+.mapsec .wrap{max-width:1280px}
+.mapbar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.mfilter{display:flex;flex-wrap:wrap;gap:6px}
+.mfilter button{border:0;border-radius:999px;padding:6px 12px;background:var(--soft);color:var(--deep);font:500 13px/1.2 inherit;font-family:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.mfilter button b{width:10px;height:10px;border-radius:50%}
+.mfilter button.on{background:var(--board);color:#fff}
+.mlegend{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12px;color:var(--mute)}
+.mlegend .mk{color:var(--gold);font-weight:700}
+.cmap{width:100%;border-collapse:separate;border-spacing:4px;table-layout:fixed;margin:0 -4px}
+.cmap thead th{background:var(--tc,var(--soft));color:#3b3a30;border-radius:12px;padding:8px 6px;font:700 14px/1.3 var(--serif);letter-spacing:.06em;text-align:center}
+.cmap thead th small{display:block;font:500 11px/1.4 inherit;font-family:inherit;opacity:.7;letter-spacing:0}
+.cmap th.sc{width:78px;background:var(--soft2);color:light-dark(#6b5428,#e8d9b5)}
+.cmap tbody th.sc{border-radius:12px;padding:8px 8px;vertical-align:top;text-align:left}
+.cmap tbody th.sc b{display:block;font:700 18px/1.2 var(--serif)}
+.wbar{display:flex;height:6px;border-radius:3px;overflow:hidden;margin-top:8px}
+.cmap td{position:relative;vertical-align:top;padding:8px 7px 7px;border-radius:12px;background:color-mix(in srgb,var(--tc) 26%,var(--card1));font-size:13px}
+.cmap td.emp{background:light-dark(rgba(0,0,0,.025),rgba(255,255,255,.03))}
+.cmap td.has{cursor:pointer;box-shadow:0 8px 18px -14px rgba(90,70,30,.6)}
+.cmap td.has:hover,.cmap td.has:focus-visible{background:color-mix(in srgb,var(--tc) 48%,var(--card1));outline:none}
+.cmap td .mk{position:absolute;top:4px;right:7px;color:var(--gold);font-size:11px}
+.cmap tr.stg td{background:none;padding:12px 4px 0;font:700 13px/1 var(--serif);color:var(--gold);letter-spacing:.2em}
+.cmap .gl{display:block;font-style:normal;font-size:11px;color:var(--mute);margin:2px 0 3px}
+.lcs{display:flex;flex-direction:column;gap:3px;align-items:flex-start}
+.lc{display:inline-flex;gap:5px;align-items:baseline;padding:3px 8px;border-radius:8px;background:light-dark(rgba(255,255,255,.7),rgba(255,255,255,.08));color:var(--ink);line-height:1.45;text-decoration:none;font-size:13px}
+.lc i{font-style:normal;font-size:11px;color:var(--mute);flex:none}
+.lc.rd{background:light-dark(#efe4cb,#3a3526)}.lc.rd i{color:light-dark(#8a6c33,#d3b77f)}
+a.lc.ok{background:var(--board);color:#fff}a.lc.ok i{color:rgba(255,255,255,.75)}a.lc.ok:hover{filter:brightness(1.08)}
+.mlegend .lc{font-size:12px;padding:2px 8px}
+.cmap.one{table-layout:auto}.cmap.one th.sc{width:90px}.cmap.one .lcs{flex-direction:row;flex-wrap:wrap}
+.wlegend{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin-top:14px;font-size:12.5px;color:var(--mute)}
+.wlegend b{color:var(--deep);font-family:var(--serif)}
+.wlegend span{display:inline-flex;align-items:center;gap:5px}.wlegend span i{width:12px;height:8px;border-radius:2px}
+.wlegend em{font-style:normal;flex-basis:100%}
+.msrc{font-size:12px;color:var(--mute);margin:8px 0 0}
+.cmap .lc.rd{flex-direction:column;gap:0;align-items:flex-start}.cmap .lc.rd i{font-size:10.5px}
+.cblk+.cblk{margin-top:18px;padding-top:16px;background:linear-gradient(var(--soft2),var(--soft2)) 0 0/100% 1px no-repeat}
+.cblk .lcs{flex-direction:row;flex-wrap:wrap;gap:5px;margin:4px 0 10px}.cblk .gl{font-style:normal;font-size:12px;color:var(--mute);align-self:center}
+.cblk h4{font-size:13px;color:var(--gold);margin:12px 0 6px;letter-spacing:.08em}
+.stags{display:flex;flex-wrap:wrap;gap:6px}.stags span{background:var(--soft);border-radius:999px;padding:4px 11px;font-size:13.5px}
+.cgoal,.cbook{margin:0;padding-left:1.3em;font-size:14px;line-height:1.75}.cgoal li+li,.cbook li+li{margin-top:3px}
+@media (max-width:760px){
+ .cmap,.cmap tbody,.cmap tr,.cmap td,.cmap th{display:block;width:auto}
+ .cmap{border-spacing:0;margin:0}.cmap thead{display:none}
+ .cmap tbody tr{margin-bottom:12px}.cmap tr.stg{margin:0}
+ .cmap tbody th.sc{display:flex;align-items:center;gap:10px;margin-bottom:4px}.cmap tbody th.sc b{font-size:17px}.wbar{flex:1;margin:0}
+ .cmap td{margin-bottom:4px}.cmap td.emp{display:none}
+ .cmap td::before{content:attr(data-th);display:block;font:700 13px/1.3 var(--serif);color:var(--deep);margin-bottom:5px}
+ .cmap .lcs{flex-direction:row;flex-wrap:wrap}
+ .cmap tbody th.sc{background:none;padding:4px 2px}
+ .cmap .lc.rd{flex-direction:row;gap:5px;align-items:baseline}
+}
+@media (max-width:480px){.nav{gap:4px}.nav a{padding:6px 10px;font-size:13px;letter-spacing:0}}
+</style>
 <div class="sm" id="sm" hidden role="dialog" aria-modal="true" aria-label="策略說明">
  <div class="smbox"><button class="smx" id="smX" type="button" aria-label="關閉">✕</button><div id="smBody"></div>
   <p class="smfoot"><a id="smGo" href="#strategy">到策略小手冊看全部策略 →</a></p></div>
@@ -665,6 +733,7 @@ body.smopen{overflow:hidden}
 </div></footer>
 
 <script src="units.js"></script>
+<script src="classify.js"></script>
 <script src="strategies.js"></script>
 <script>
 {
@@ -935,6 +1004,7 @@ function route() {
   if (THEMES.some(t => t.id === h)) { view = 'unit'; navKey = h; renderTheme(h); }
   else if (/^l\d+$/.test(h) && LMAP[h.slice(1)]) { view = 'unit'; const n = +h.slice(1); navKey = themeOf(LMAP[n].u).id; renderLesson(n); showTab('g p q k x'); }
   else if (h === 'about') view = navKey = 'about';
+  else if (h === 'map') { view = navKey = 'map'; queueMicrotask(renderMap); }
   else if (h === 'strategy' || h.startsWith('s-')) view = navKey = 'strategy';
   document.querySelectorAll('.view').forEach(v => v.hidden = v.id !== 'v-' + view);
   document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('on', a.dataset.v === navKey));
@@ -1001,12 +1071,69 @@ $('lbX').addEventListener('click', closeLB);
 $('lb').addEventListener('click', e => { if (e.target.id === 'lb') closeLB(); });
 $('lbP').addEventListener('click', () => { lbI = (lbI - 1 + lbList.length) % lbList.length; showLB(); });
 $('lbN').addEventListener('click', () => { lbI = (lbI + 1) % lbList.length; showLB(); });
+
+/* ============ 主題分類表 ============ */
+const TCOL = { rel:'#f0dca0', cre:'#a9c5ad', art:'#e9a898', env:'#b7ceb2', char:'#f3e4b6', wis:'#ecb3a2', scene:'#a3c1ab', talk:'#f0d79c' };
+const WNAME = ['聆聽','口語表達','標音符號','識字寫字','閱讀','寫作'];
+const WCOL = ['#a9c5ad','#7fb6a8','#e8d9b5','#f0c48f','#e9a898','#b9a7c9'];
+const SEMS = ['1上','1下','2上','2下','3上','3下','4上','4下','5上','5下','6上','6下'];
+const STAGE = { '1上':'低年級', '3上':'中年級', '5上':'高年級' };
+let mapTheme = '', mapBuilt = false;
+const cellsOf = (sem, t) => (window.CLASSIFY || []).map((c, i) => ({ ...c, i })).filter(c => c.sem === sem && c.t === t);
+function chip(it, sem) {
+  if (it.k === 'read') return `<span class="lc rd"><i>閱讀階梯${it.lv}</i>${esc(it.t)}</span>`;
+  const ok = sem === '1下' && LMAP[it.n];
+  const n = String(it.n).padStart(2, '0');
+  return ok ? `<a class="lc ok" href="#l${it.n}"><i>${n}</i>${esc(it.t)}</a>` : `<span class="lc"><i>${n}</i>${esc(it.t)}</span>`;
+}
+function renderMap() {
+  const C = window.CLASSIFY || [];
+  if (!mapBuilt) {
+    $('mfilter').innerHTML = `<button data-mt="" class="on">全部主題</button>` + THEMES.map(t => `<button data-mt="${t.id}"><b style="background:${TCOL[t.id]}"></b>${t.name}</button>`).join('');
+    $('mfilter').addEventListener('click', e => { const b = e.target.closest('[data-mt]'); if (!b) return; mapTheme = mapTheme === b.dataset.mt ? '' : b.dataset.mt; renderMap(); });
+    $('cmap').addEventListener('click', e => { if (e.target.closest('a')) return; const td = e.target.closest('[data-ci]'); if (td) openCell(td.dataset.ci.split(',').map(Number)); });
+    $('wlegend').innerHTML = `<b>學習比重</b>` + WNAME.map((w, k) => `<span><i style="background:${WCOL[k]}"></i>${w}</span>`).join('') + `<em>每一列學期名稱下方的色條，是該學期六項能力的比重。</em>`;
+    mapBuilt = true;
+  }
+  $('mfilter').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.mt === mapTheme));
+  const TS = mapTheme ? THEMES.filter(t => t.id === mapTheme) : THEMES;
+  const count = id => C.filter(c => c.t === id).reduce((a, c) => a + c.groups.reduce((x, g) => x + g.items.length, 0), 0);
+  const head = `<thead><tr><th class="sc">學期</th>${TS.map(t => `<th style="--tc:${TCOL[t.id]}"><span>${t.name}</span><small>${count(t.id)} 篇</small></th>`).join('')}</tr></thead>`;
+  const rows = SEMS.map(sem => {
+    const w = (window.WEIGHTS || {})[sem] || [];
+    const bar = `<span class="wbar" title="${WNAME.map((n, k) => n + ' ' + w[k] + '%').join('、')}">${w.map((v, k) => `<i style="flex:${v};background:${WCOL[k]}"></i>`).join('')}</span>`;
+    const stage = STAGE[sem] ? `<tr class="stg"><td colspan="${TS.length + 1}">${STAGE[sem]}</td></tr>` : '';
+    return stage + `<tr><th class="sc"><b>${sem}</b>${bar}</th>${TS.map(t => {
+      const cs = cellsOf(sem, t.id);
+      if (!cs.length) return `<td class="emp" data-th="${t.name}"></td>`;
+      const has = cs.some(c => c.strat.length || c.goals.length || c.books.length);
+      return `<td data-th="${t.name}" style="--tc:${TCOL[t.id]}" ${has ? `class="has" data-ci="${cs.map(c => c.i).join(',')}" tabindex="0" role="button" aria-label="${sem}${t.name}的教學設計"` : ''}>${has ? '<span class="mk">✦</span>' : ''}${cs.map(c => c.groups.map(g => `${g.g ? `<em class="gl">${esc(g.g)}</em>` : ''}<div class="lcs">${g.items.map(it => chip(it, sem)).join('')}</div>`).join('')).join('')}</td>`;
+    }).join('')}</tr>`;
+  }).join('');
+  $('cmap').className = 'cmap' + (mapTheme ? ' one' : '');
+  $('cmap').innerHTML = head + `<tbody>${rows}</tbody>`;
+}
+function openCell(ids) {
+  const cs = ids.map(i => CLASSIFY[i]); const t = THEMES.find(x => x.id === cs[0].t);
+  const body = `<article class="entry"><h2>${cs[0].sem}・${t.name}</h2>${cs.map(c => `
+   <div class="cblk">
+    <div class="lcs">${c.groups.map(g => (g.g ? `<em class="gl">${esc(g.g)}</em>` : '') + g.items.map(it => chip(it, c.sem)).join('')).join('')}</div>
+    ${c.strat.length ? `<h4>教學策略</h4><div class="stags">${c.strat.map(x => `<span>${esc(x)}</span>`).join('')}</div>` : ''}
+    ${c.goals.length ? `<h4>學習目標／核心素養</h4><ol class="cgoal">${c.goals.map(x => `<li>${esc(x)}</li>`).join('')}</ol>` : ''}
+    ${c.books.length ? `<h4>搭配繪本／文本</h4><ul class="cbook">${c.books.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+   </div>`).join('')}</article>`;
+  $('smBody').innerHTML = body; $('smGo').parentElement.hidden = true;
+  smFrom = document.activeElement; $('sm').hidden = false; document.body.classList.add('smopen'); $('sm').querySelector('.smbox').scrollTop = 0; $('smX').focus();
+}
+$('cmap').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.dataset.ci) { e.preventDefault(); openCell(e.target.dataset.ci.split(',').map(Number)); } });
+$('sm').addEventListener('click', e => { if (e.target.closest('#smBody a[href^="#l"]')) closeSM(); });
+
 /* 策略說明小視窗 */
 let smFrom = null;
 function openSM(id) {
   const a = document.getElementById('s-' + id); if (!a) return;
   const c = a.cloneNode(true); c.removeAttribute('id'); c.querySelectorAll('[id]').forEach(x => x.removeAttribute('id'));
-  $('smBody').replaceChildren(c); $('smGo').href = '#s-' + id;
+  $('smBody').replaceChildren(c); $('smGo').href = '#s-' + id; $('smGo').parentElement.hidden = false;
   smFrom = document.activeElement; $('sm').hidden = false; document.body.classList.add('smopen'); $('sm').querySelector('.smbox').scrollTop = 0; $('smX').focus();
 }
 function closeSM() { $('sm').hidden = true; document.body.classList.remove('smopen'); if (smFrom) smFrom.focus(); }
